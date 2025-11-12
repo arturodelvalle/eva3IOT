@@ -14,7 +14,7 @@ class SplashActivity : AppCompatActivity() {
         setContentView(binding.root)
 
         binding.root.postDelayed({
-            val intent = Intent(this, MainActivity::class.java)
+            val intent = Intent(this, LoginActivity::class.java)
             startActivity(intent)
             finish()
         }, 2000)
