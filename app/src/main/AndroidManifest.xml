@@ -2,6 +2,9 @@
 <manifest xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:tools="http://schemas.android.com/tools">
 
+    <!-- Necesario para Firebase / Firestore / Auth -->
+    <uses-permission android:name="android.permission.INTERNET" />
+
     <application
         android:allowBackup="true"
         android:icon="@mipmap/ic_launcher"
@@ -10,32 +13,53 @@
         android:supportsRtl="true"
         android:theme="@style/Theme._102_4A_24092025">
 
+        <!-- Home: listado de noticias -->
+        <activity
+            android:name=".MainActivity"
+            android:exported="false"
+            android:label="Noticias" />
+
+        <!-- Agregar noticia -->
+        <activity
+            android:name=".AddNewsActivity"
+            android:exported="false"
+            android:label="Agregar Noticia" />
+
+        <!-- Ver detalle de noticia -->
+        <activity
+            android:name=".NewsDetailActivity"
+            android:exported="false"
+            android:label="Detalle Noticia" />
+
+        <!-- Registrar cuenta -->
         <activity
             android:name=".RegisterActivity"
             android:exported="false"
             android:label="Registrar Cuenta" />
 
+        <!-- Recuperar clave -->
         <activity
             android:name=".RecoverPasswordActivity"
             android:exported="false"
             android:label="Recuperar Clave" />
 
+        <!-- Login -->
         <activity
             android:name=".LoginActivity"
             android:exported="false"
             android:label="Login" />
 
+        <!-- Splash: activity de inicio / launcher -->
         <activity
             android:name=".SplashActivity"
             android:exported="true"
             android:theme="@style/Theme._102_4A_24092025">
             <intent-filter>
-                <action android:name="android.intent.action.MAIN"/>
-                <category android:name="android.intent.category.LAUNCHER"/>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
             </intent-filter>
         </activity>
 
     </application>
-
 
 </manifest>

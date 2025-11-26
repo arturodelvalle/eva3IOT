@@ -2,51 +2,112 @@ package com.example.a102_4a_24092025
 
 import android.content.Intent
 import android.os.Bundle
+import android.view.View
 import android.widget.Button
-import android.widget.EditText
+import android.widget.ProgressBar
+import android.widget.Toast
 import androidx.appcompat.app.AlertDialog
 import androidx.appcompat.app.AppCompatActivity
+import androidx.recyclerview.widget.LinearLayoutManager
+import androidx.recyclerview.widget.RecyclerView
+import com.google.firebase.auth.FirebaseAuth
+import com.google.firebase.firestore.FirebaseFirestore
+import com.google.firebase.firestore.Query
 
 class MainActivity : AppCompatActivity() {
+
+    private lateinit var auth: FirebaseAuth
+    private lateinit var db: FirebaseFirestore
+
+    private lateinit var recyclerView: RecyclerView
+    private lateinit var adapter: NoticiaAdapter
+    private val listaNoticias = mutableListOf<Noticia>()
+
+    private lateinit var btnAgregar: Button
+    private lateinit var btnCerrarSesion: Button
+    private lateinit var progressBar: ProgressBar
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         setContentView(R.layout.activity_main)
 
-        // Campos de login
-        val txtUsuario = findViewById<EditText>(R.id.txtUsuario)
-        val txtClave = findViewById<EditText>(R.id.txtClave)
-        val btnLogin = findViewById<Button>(R.id.btnLogin)
-        val btnRecuperar = findViewById<Button>(R.id.btnRecuperar)
-        val btnRegistrar = findViewById<Button>(R.id.btnRegistrar)
+        auth = FirebaseAuth.getInstance()
+        db = FirebaseFirestore.getInstance()
 
-        btnLogin.setOnClickListener {
-            val usuario = txtUsuario.text.toString()
-            val clave = txtClave.text.toString()
+        if (auth.currentUser == null) {
+            irALogin()
+            return
+        }
 
-            if (usuario == "admin" && clave == "1234") {
-                AlertDialog.Builder(this)
-                    .setTitle("Inicio de sesión correcto")
-                    .setMessage("¡Bienvenido $usuario!")
-                    .setPositiveButton("Aceptar") { d, _ -> d.dismiss() }
-                    .show()
-            } else {
+        recyclerView = findViewById(R.id.rvNoticias)
+        btnAgregar = findViewById(R.id.btnAgregarNoticia)
+        btnCerrarSesion = findViewById(R.id.btnCerrarSesion)
+        progressBar = findViewById(R.id.progressBarNoticias)
+
+        recyclerView.layoutManager = LinearLayoutManager(this)
+
+        adapter = NoticiaAdapter(listaNoticias) { noticia ->
+            val intent = Intent(this, NewsDetailActivity::class.java)
+            intent.putExtra("idNoticia", noticia.id)
+            startActivity(intent)
+        }
+        recyclerView.adapter = adapter
+
+        btnAgregar.setOnClickListener {
+            startActivity(Intent(this, AddNewsActivity::class.java))
+        }
+
+        btnCerrarSesion.setOnClickListener {
+            AlertDialog.Builder(this)
+                .setTitle("Cerrar sesión")
+                .setMessage("¿Seguro que deseas cerrar la sesión?")
+                .setPositiveButton("Sí") { _, _ ->
+                    auth.signOut()
+                    irALogin()
+                }
+                .setNegativeButton("Cancelar", null)
+                .show()
+        }
+
+        cargarNoticias()
+    }
+
+    private fun cargarNoticias() {
+        progressBar.visibility = View.VISIBLE
+
+        db.collection("noticias")
+            .orderBy("fecha", Query.Direction.DESCENDING)
+            .get()
+            .addOnSuccessListener { snapshot ->
+                listaNoticias.clear()
+                for (doc in snapshot.documents) {
+                    val noticia = Noticia(
+                        id = doc.id,
+                        titulo = doc.getString("titulo") ?: "",
+                        resumen = doc.getString("resumen") ?: "",
+                        contenido = doc.getString("contenido") ?: "",
+                        autor = doc.getString("autor") ?: "",
+                        fecha = doc.getString("fecha") ?: ""
+                    )
+                    listaNoticias.add(noticia)
+                }
+                adapter.notifyDataSetChanged()
+                progressBar.visibility = View.GONE
+            }
+            .addOnFailureListener { e ->
+                progressBar.visibility = View.GONE
                 AlertDialog.Builder(this)
                     .setTitle("Error")
-                    .setMessage("Usuario o contraseña incorrectos.")
-                    .setPositiveButton("Intentar nuevamente") { d, _ -> d.dismiss() }
+                    .setMessage("No se pudieron cargar las noticias: ${e.message}")
+                    .setPositiveButton("Aceptar", null)
                     .show()
             }
-        }
+    }
 
-        btnRecuperar.setOnClickListener {
-            val intent = Intent(this, RecoverPasswordActivity::class.java)
-            startActivity(intent)
-        }
-
-        btnRegistrar.setOnClickListener {
-            val intent = Intent(this, RegisterActivity::class.java)
-            startActivity(intent)
-        }
+    private fun irALogin() {
+        Toast.makeText(this, "Debes iniciar sesión nuevamente.", Toast.LENGTH_SHORT).show()
+        val intent = Intent(this, LoginActivity::class.java)
+        startActivity(intent)
+        finish()
     }
 }

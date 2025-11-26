@@ -1,0 +1,29 @@
+{
+  "project_info": {
+    "project_number": "310940759151",
+    "project_id": "app-android-iot-miercoles",
+    "storage_bucket": "app-android-iot-miercoles.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:310940759151:android:349c1390b157b0dbd9099a",
+        "android_client_info": {
+          "package_name": "com.example.a102_4a_24092025"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyDFxEboixqMcxdQBh5ZdqypCxRtRAVX5Z0"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}

@@ -4,44 +4,57 @@
     android:layout_width="match_parent"
     android:layout_height="match_parent"
     android:orientation="vertical"
-    android:padding="24dp"
-    android:gravity="center"
     android:background="#FAFAFA">
 
-    <EditText
-        android:id="@+id/txtUsuario"
+    <!-- Barra superior con título y botón de cerrar sesión -->
+    <LinearLayout
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:hint="Usuario"
-        android:inputType="textPersonName" />
+        android:orientation="horizontal"
+        android:padding="16dp"
+        android:gravity="center_vertical">
 
-    <EditText
-        android:id="@+id/txtClave"
-        android:layout_width="match_parent"
-        android:layout_height="wrap_content"
-        android:hint="Contraseña"
-        android:inputType="textPassword"
-        android:layout_marginTop="10dp" />
+        <TextView
+            android:id="@+id/txtTituloHome"
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_weight="1"
+            android:text="Noticias"
+            android:textSize="22sp"
+            android:textStyle="bold" />
 
+        <Button
+            android:id="@+id/btnCerrarSesion"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:text="Cerrar sesión" />
+    </LinearLayout>
+
+    <!-- Botón para agregar nueva noticia -->
     <Button
-        android:id="@+id/btnLogin"
+        android:id="@+id/btnAgregarNoticia"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:text="Iniciar Sesión"
-        android:layout_marginTop="20dp" />
+        android:text="Agregar noticia"
+        android:layout_marginHorizontal="16dp"
+        android:layout_marginBottom="8dp" />
 
-    <Button
-        android:id="@+id/btnRecuperar"
-        android:layout_width="match_parent"
+    <!-- ProgressBar para carga de noticias -->
+    <ProgressBar
+        android:id="@+id/progressBarNoticias"
+        style="?android:attr/progressBarStyle"
+        android:layout_width="wrap_content"
         android:layout_height="wrap_content"
-        android:text="Recuperar Clave"
-        android:layout_marginTop="10dp" />
+        android:layout_gravity="center_horizontal"
+        android:layout_marginTop="8dp"
+        android:visibility="gone" />
 
-    <Button
-        android:id="@+id/btnRegistrar"
+    <!-- Lista de noticias -->
+    <androidx.recyclerview.widget.RecyclerView
+        android:id="@+id/rvNoticias"
         android:layout_width="match_parent"
-        android:layout_height="wrap_content"
-        android:text="Registrar Cuenta"
-        android:layout_marginTop="10dp" />
+        android:layout_height="0dp"
+        android:layout_weight="1"
+        android:padding="16dp" />
 
 </LinearLayout>
