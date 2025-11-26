@@ -31,14 +31,17 @@ class MainActivity : AppCompatActivity() {
         super.onCreate(savedInstanceState)
         setContentView(R.layout.activity_main)
 
+        // Firebase
         auth = FirebaseAuth.getInstance()
         db = FirebaseFirestore.getInstance()
 
+        // Si no hay usuario logueado, volver al login
         if (auth.currentUser == null) {
             irALogin()
             return
         }
 
+        // Referencias UI
         recyclerView = findViewById(R.id.rvNoticias)
         btnAgregar = findViewById(R.id.btnAgregarNoticia)
         btnCerrarSesion = findViewById(R.id.btnCerrarSesion)
@@ -46,6 +49,7 @@ class MainActivity : AppCompatActivity() {
 
         recyclerView.layoutManager = LinearLayoutManager(this)
 
+        // Adaptador con click para ver detalle
         adapter = NoticiaAdapter(listaNoticias) { noticia ->
             val intent = Intent(this, NewsDetailActivity::class.java)
             intent.putExtra("idNoticia", noticia.id)
@@ -53,10 +57,12 @@ class MainActivity : AppCompatActivity() {
         }
         recyclerView.adapter = adapter
 
+        // Botón agregar noticia
         btnAgregar.setOnClickListener {
             startActivity(Intent(this, AddNewsActivity::class.java))
         }
 
+        // Botón cerrar sesión
         btnCerrarSesion.setOnClickListener {
             AlertDialog.Builder(this)
                 .setTitle("Cerrar sesión")
@@ -69,7 +75,16 @@ class MainActivity : AppCompatActivity() {
                 .show()
         }
 
+        // Cargar noticias al iniciar
         cargarNoticias()
+    }
+
+    // Refrescar noticias al volver desde Agregar Noticia
+    override fun onResume() {
+        super.onResume()
+        if (::auth.isInitialized && auth.currentUser != null) {
+            cargarNoticias()
+        }
     }
 
     private fun cargarNoticias() {
@@ -87,7 +102,8 @@ class MainActivity : AppCompatActivity() {
                         resumen = doc.getString("resumen") ?: "",
                         contenido = doc.getString("contenido") ?: "",
                         autor = doc.getString("autor") ?: "",
-                        fecha = doc.getString("fecha") ?: ""
+                        fecha = doc.getString("fecha") ?: "",
+                        imagenUrl = doc.getString("imagenUrl") ?: ""   // URL de la imagen
                     )
                     listaNoticias.add(noticia)
                 }

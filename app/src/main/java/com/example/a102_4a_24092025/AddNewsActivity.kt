@@ -24,42 +24,59 @@ class AddNewsActivity : AppCompatActivity() {
         db = FirebaseFirestore.getInstance()
         auth = FirebaseAuth.getInstance()
 
+        // Guardar noticia
         binding.btnGuardarNoticia.setOnClickListener {
-            val titulo = binding.edtTitulo.text.toString().trim()
-            val resumen = binding.edtResumen.text.toString().trim()
-            val contenido = binding.edtContenido.text.toString().trim()
-            val autor = binding.edtAutor.text.toString().trim()
-            val fecha = obtenerFechaActual()
-
-            if (titulo.isEmpty() || resumen.isEmpty() || contenido.isEmpty() || autor.isEmpty()) {
-                mostrarDialogo("Campos vacíos", "Debes completar todos los campos.")
-                return@setOnClickListener
-            }
-
-            val noticia = hashMapOf(
-                "titulo" to titulo,
-                "resumen" to resumen,
-                "contenido" to contenido,
-                "autor" to autor,
-                "fecha" to fecha,
-                "uidUsuario" to (auth.currentUser?.uid ?: "")
-            )
-
-            db.collection("noticias")
-                .add(noticia)
-                .addOnSuccessListener {
-                    mostrarDialogo("Noticia creada", "La noticia se ha guardado correctamente.") {
-                        finish() // vuelve al Home
-                    }
-                }
-                .addOnFailureListener { e ->
-                    mostrarDialogo("Error", "No se pudo guardar la noticia: ${e.message}")
-                }
+            guardarNoticia()
         }
 
+        // Volver al Home sin guardar
         binding.btnCancelarNoticia.setOnClickListener {
             finish()
         }
+    }
+
+    private fun guardarNoticia() {
+        val titulo = binding.edtTitulo.text.toString().trim()
+        val resumen = binding.edtResumen.text.toString().trim()
+        val contenido = binding.edtContenido.text.toString().trim()
+        val autor = binding.edtAutor.text.toString().trim()
+        val imagenUrl = binding.edtImagenUrl.text.toString().trim()   // URL pegada por el usuario
+        val fecha = obtenerFechaActual()
+
+        // Obligatorios
+        if (titulo.isEmpty() || resumen.isEmpty() || contenido.isEmpty() || autor.isEmpty()) {
+            mostrarDialogo("Campos vacíos", "Debes completar todos los campos obligatorios.")
+            return
+        }
+
+        // (Opcional) Validar formato básico de URL si el usuario escribió algo
+        val imagenFinal = if (imagenUrl.isNotEmpty() && !imagenUrl.startsWith("http")) {
+            // Si el usuario escribió cualquier cosa que no sea URL, la ignoramos
+            ""
+        } else {
+            imagenUrl
+        }
+
+        val noticia = hashMapOf(
+            "titulo" to titulo,
+            "resumen" to resumen,
+            "contenido" to contenido,
+            "autor" to autor,
+            "fecha" to fecha,
+            "imagenUrl" to imagenFinal,                  // se guarda aquí
+            "uidUsuario" to (auth.currentUser?.uid ?: "")
+        )
+
+        db.collection("noticias")
+            .add(noticia)
+            .addOnSuccessListener {
+                mostrarDialogo("Noticia creada", "La noticia se ha guardado correctamente.") {
+                    finish()    // volver al Home
+                }
+            }
+            .addOnFailureListener { e ->
+                mostrarDialogo("Error", "No se pudo guardar la noticia: ${e.message}")
+            }
     }
 
     private fun obtenerFechaActual(): String {
@@ -67,7 +84,11 @@ class AddNewsActivity : AppCompatActivity() {
         return sdf.format(Date())
     }
 
-    private fun mostrarDialogo(titulo: String, mensaje: String, onOk: (() -> Unit)? = null) {
+    private fun mostrarDialogo(
+        titulo: String,
+        mensaje: String,
+        onOk: (() -> Unit)? = null
+    ) {
         AlertDialog.Builder(this)
             .setTitle(titulo)
             .setMessage(mensaje)
