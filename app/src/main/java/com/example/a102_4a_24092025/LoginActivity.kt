@@ -17,67 +17,58 @@ class LoginActivity : AppCompatActivity() {
         binding = ActivityLoginBinding.inflate(layoutInflater)
         setContentView(binding.root)
 
-        // Inicializar FirebaseAuth
         auth = FirebaseAuth.getInstance()
 
-        // BOTÓN LOGIN (email + contraseña en Firebase)
+        // Botón Ingresar (correo + contraseña)
         binding.btnLogin.setOnClickListener {
-            val email = binding.edtUsuario.text.toString().trim()
-            val password = binding.edtClave.text.toString().trim()
+            val correo = binding.edtUsuario.text.toString().trim()
+            val clave = binding.edtClave.text.toString().trim()
 
-            if (email.isEmpty() || password.isEmpty()) {
-                mostrarDialogo(
-                    titulo = "Campos vacíos",
-                    mensaje = "Debes ingresar correo y contraseña."
-                )
-            } else {
-                auth.signInWithEmailAndPassword(email, password)
-                    .addOnCompleteListener { task ->
-                        if (task.isSuccessful) {
-                            mostrarDialogo(
-                                titulo = "Inicio de sesión correcto",
-                                mensaje = "¡Bienvenido!"
-                            ) { irAlHome() }
-                        } else {
-                            mostrarDialogo(
-                                titulo = "Error",
-                                mensaje = "Usuario o contraseña incorrectos o no registrados."
-                            )
-                        }
-                    }
+            if (correo.isEmpty() || clave.isEmpty()) {
+                mostrarDialogo("Campos vacíos", "Debes ingresar tu correo y contraseña.")
+                return@setOnClickListener
             }
+
+            auth.signInWithEmailAndPassword(correo, clave)
+                .addOnCompleteListener { task ->
+                    if (task.isSuccessful) {
+                        // Login OK → ir al Home (MainActivity)
+                        val intent = Intent(this, MainActivity::class.java)
+                        startActivity(intent)
+                        finish()
+                    } else {
+                        mostrarDialogo(
+                            "Error al iniciar sesión",
+                            task.exception?.message ?: "Correo o contraseña incorrectos."
+                        )
+                    }
+                }
         }
 
-        // BOTÓN RECUPERAR
+        // Ir a recuperar contraseña
         binding.btnRecuperar.setOnClickListener {
             startActivity(Intent(this, RecoverPasswordActivity::class.java))
         }
 
-        // BOTÓN REGISTRAR
+        // Ir a registrar cuenta
         binding.btnRegistrar.setOnClickListener {
             startActivity(Intent(this, RegisterActivity::class.java))
         }
 
-        // (Opcional) BOTÓN LOGIN CON GOOGLE
-        // binding.btnLoginGoogle.setOnClickListener {
-        //     iniciarLoginConGoogle()
-        // }
+        // Botón de Google (por ahora solo informativo, opcional)
+        binding.btnLoginGoogle.setOnClickListener {
+            mostrarDialogo(
+                "Login con Google",
+                "Esta opción se puede implementar usando Firebase Authentication con Google. Para la evaluación ya tienes activo el login con correo y contraseña."
+            )
+        }
     }
 
-    private fun irAlHome() {
-        val intent = Intent(this, MainActivity::class.java)
-        startActivity(intent)
-        finish() // Para que no vuelva al login con el botón atrás
-    }
-
-    private fun mostrarDialogo(titulo: String, mensaje: String, onOk: (() -> Unit)? = null) {
+    private fun mostrarDialogo(titulo: String, mensaje: String) {
         AlertDialog.Builder(this)
             .setTitle(titulo)
             .setMessage(mensaje)
-            .setPositiveButton("Aceptar") { dialog, _ ->
-                dialog.dismiss()
-                onOk?.invoke()
-            }
+            .setPositiveButton("Aceptar", null)
             .show()
     }
 }
